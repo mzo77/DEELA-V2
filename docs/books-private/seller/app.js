@@ -553,8 +553,8 @@ function accountPage(){
  if(state.me?.seller)return sellerPage();
  const label=state.me?.email||state.me?.phone||"حساب DEELA Books";
  return heading("حسابي","إدارة حسابك، تصفح المكتبة، وافتح صفحة الكاتب عند رغبتك.","MY ACCOUNT")+
- '<section class="seller-profile-card"><div class="seller-avatar">'+esc((label||"D").slice(0,1))+'</div><div><h2>حسابي</h2><p>'+esc(label)+'</p></div><span class="status">حساب موثق بالبريد</span></section>'+
- '<div class="profile-actions">'+(state.me?.is_owner?'<button class="btn btn-primary" data-route="owner">لوحة الإدارة</button>':'<button class="btn btn-primary" data-route="seller">افتح حساب الكاتب</button>')+
+ '<section class="seller-profile-card"><div class="seller-avatar" style="background:#ead4be!important;color:#51321b!important">'+esc((label||"D").slice(0,1))+'</div><div><h2 style="color:#51321b!important">حسابي</h2><p>'+esc(label)+'</p></div><span class="status" style="background:#f4e3d4!important;color:#654631!important;border-color:#d6b99c!important">حساب موثق بالبريد</span></section>'+
+ '<div class="profile-actions">'+(state.me?.is_owner?'<button class="btn btn-primary" style="background:#ead4be!important;background-image:none!important;color:#51321b!important;border-color:#d6b99c!important" data-route="owner">لوحة الإدارة</button>':'<button class="btn btn-primary" style="background:#ead4be!important;background-image:none!important;color:#51321b!important;border-color:#d6b99c!important" data-route="seller">افتح حساب الكاتب</button>')+
  '<button class="btn btn-outline" data-route="notifications">الإشعارات</button></div>'+accountLogoutPanel();
 }
 function notificationsPage(){
