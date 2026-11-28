@@ -975,7 +975,7 @@ async function pollSellerNotifications(){
 function startSellerNotificationPolling(){
  if(state.sellerNotificationTimer)clearInterval(state.sellerNotificationTimer);
  void pollSellerNotifications();
- state.sellerNotificationTimer=setInterval(pollSellerNotifications,60000);
+ state.sellerNotificationTimer=setInterval(()=>{if(!document.hidden)void pollSellerNotifications()},90000);
 }
 function pushKeyBytes(value){
  const padded=String(value).replace(/-/g,"+").replace(/_/g,"/")+"===".slice((String(value).length+3)%4);
