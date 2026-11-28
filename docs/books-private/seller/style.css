@@ -251,7 +251,7 @@ td{color:#d0e2ec}
 
 /* In-site author account and OTP flow */
 .auth-modal{color:#f5f7fb;background:#090b10;border:1px solid #273344;box-shadow:0 28px 90px #000c}
-.auth-modal .logo-big{background:linear-gradient(140deg,#1689e9,#3154d9);color:#fff}
+.auth-modal .logo-big{background:linear-gradient(135deg,#ead4be,#d6a98c)!important;color:#51321b!important}
 .auth-modal .eyebrow{color:#43a5ef}
 .auth-modal .auth-lead,.auth-modal small,.auth-footnote{color:#a3aab5}
 .auth-methods,.auth-switch{display:flex;gap:8px;margin:16px 0}
@@ -1898,3 +1898,5 @@ body.member-tier-page-month #dynamicPage .member-seller-workspace,body.member-ti
 body.member-public-store-month .member-store-stage,body.member-public-store-half_year .member-store-stage,body.member-public-store-year .member-store-stage{
  background:transparent!important;background-color:transparent!important;background-image:none!important
 }
+
+#loginModal .logo-big{background:linear-gradient(135deg,#ead4be,#d6a98c)!important;color:#51321b!important;box-shadow:0 5px 14px #51321b22!important}
