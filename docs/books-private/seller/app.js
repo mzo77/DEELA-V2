@@ -441,9 +441,10 @@ function detailPage(){
  const related=(matching.length?matching:pool).slice(0,4);
  const available=b.status==="published"&&(b.format!=="physical"||(Number(b.stock)>0&&b.pickup_available===true));
  const sellerProfile=b.deela_books_sellers?.member_profile,memberTier=sellerProfile?.plan||"",memberTierClass=memberTier==="year"?"member-store-year":memberTier==="half_year"?"member-store-half-year":memberTier==="month"?"member-store-month":"";
+ const sellerAppearance=sellerProfile?.appearance||{},detailBackgroundAttr=memberBackgroundAttribute(sellerAppearance,sellerProfile?.avatar_url||"",b.deela_books_sellers?.logo_url||""),detailBackgroundClass=detailBackgroundAttr?" member-background-page":"";
  applyPublicStorePageTheme(memberTier);
  const tierLabel=memberTier==="year"?"إصدار سنوي مميز":memberTier==="half_year"?"إصدار نصف سنوي مميز":memberTier==="month"?"إصدار شهري مميز":"";
- return '<div class="member-book-page '+memberTierClass+'"><div class="breadcrumbs"><a href="#home" data-route="home">الرئيسية</a> › <a href="#catalog" data-route="catalog">الكتب</a> › '+esc(b.title)+'</div>'+
+ return '<div class="member-book-page '+memberTierClass+detailBackgroundClass+'"'+detailBackgroundAttr+'><div class="breadcrumbs"><a href="#home" data-route="home">الرئيسية</a> › <a href="#catalog" data-route="catalog">الكتب</a> › '+esc(b.title)+'</div>'+
  '<div class="detail-grid"><div class="detail-cover">'+productGallery(b)+'</div>'+
  '<div class="detail-desc"><h1>'+esc(b.title)+'</h1>'+
  (b.subtitle?'<p class="book-subtitle">'+esc(b.subtitle)+'</p>':"")+
