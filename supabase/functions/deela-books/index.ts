@@ -8,9 +8,9 @@ const SELLER_PORTAL="https://mzo77.github.io/DEELA-V2/books-private/seller/";
 const guest=ANON_KEY?createClient(SUPABASE_URL,ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}}):null;
 const db=createClient(SUPABASE_URL,SERVICE_ROLE,{auth:{persistSession:false,autoRefreshToken:false}});
 const fn="/deela-books";
-const MEMBER_FEATURE_IDS=["profile_glow","display_name_style","profile_avatar","avatar_frame","avatar_frame_gold","avatar_frame_rose","avatar_frame_diamond","book_frame","book_frame_gold","book_frame_rose","book_frame_diamond","profile_theme","verified_badge","book_shine","book_shine_prism"] as const;
+const MEMBER_FEATURE_IDS=["profile_background","profile_glow","display_name_style","profile_avatar","avatar_frame","avatar_frame_gold","avatar_frame_rose","avatar_frame_diamond","book_frame","book_frame_gold","book_frame_rose","book_frame_diamond","profile_theme","verified_badge","book_shine","book_shine_prism"] as const;
 const MEMBER_TIER_LABELS:Record<string,string>={month:"عضوية الشهر",half_year:"عضوية نصف السنة",year:"عضوية السنة"};
-const MEMBER_DEFAULT_TIERS:Record<string,any>={month:["profile_glow","display_name_style","avatar_frame","book_frame"],half_year:["profile_glow","display_name_style","profile_avatar","avatar_frame","avatar_frame_gold","book_frame","book_frame_gold","book_frame_rose","profile_theme","book_shine"],year:["profile_glow","display_name_style","profile_avatar","avatar_frame","avatar_frame_gold","avatar_frame_rose","avatar_frame_diamond","book_frame","book_frame_gold","book_frame_rose","book_frame_diamond","profile_theme","verified_badge","book_shine","book_shine_prism"],prices:{month:"",half_year:"",year:""}};
+const MEMBER_DEFAULT_TIERS:Record<string,any>={month:["profile_background","profile_glow","display_name_style","avatar_frame","book_frame"],half_year:["profile_background","profile_glow","display_name_style","profile_avatar","avatar_frame","avatar_frame_gold","book_frame","book_frame_gold","book_frame_rose","profile_theme","book_shine"],year:["profile_background","profile_glow","display_name_style","profile_avatar","avatar_frame","avatar_frame_gold","avatar_frame_rose","avatar_frame_diamond","book_frame","book_frame_gold","book_frame_rose","book_frame_diamond","profile_theme","verified_badge","book_shine","book_shine_prism"],prices:{month:"",half_year:"",year:""}};
 async function memberTiers(){
  const r=await db.from("deela_books_membership_tiers").select("tiers").eq("id",1).maybeSingle();
  if(r.error)throw r.error;
@@ -39,12 +39,15 @@ async function memberEntitlements(account:any,privateMode:boolean,knownSeller?:a
  const custom=Array.isArray(metadata.deela_member_features)?metadata.deela_member_features.filter((x:string)=>MEMBER_FEATURE_IDS.includes(x as any)):null;
  const planKey=manualActive?manualPlan:tierKey(membership.plan_key);
  const selectedFeatures=custom||tiers[planKey]||MEMBER_DEFAULT_TIERS[planKey]||[];
- const features=[...new Set(selectedFeatures)];
+ const features=[...new Set([...selectedFeatures,"profile_background"])];
  if(features.some((x:string)=>["avatar_frame_gold","avatar_frame_rose","avatar_frame_diamond"].includes(x))&&!features.includes("avatar_frame"))features.push("avatar_frame");
  if(features.some((x:string)=>["book_frame_gold","book_frame_rose","book_frame_diamond"].includes(x))&&!features.includes("book_frame"))features.push("book_frame");
  if(features.includes("book_shine_prism")&&!features.includes("book_shine"))features.push("book_shine");
  const avatarPath=String(metadata.deela_member_avatar_path||"");
  const avatar=avatarPath.startsWith(account.id+"/avatars/")?await db.storage.from("deela-books-covers").createSignedUrl(avatarPath,600):null;
+ const rawBackgroundPath=String(metadata.deela_member_background_path||""),backgroundPath=rawBackgroundPath.startsWith(account.id+"/member-backgrounds/")?rawBackgroundPath:"";
+ const background=features.includes("profile_background")&&backgroundPath?await db.storage.from("deela-books-covers").createSignedUrl(backgroundPath,600):null;
+ const backgroundMode=["avatar","custom","none"].includes(metadata.deela_member_background_mode)?metadata.deela_member_background_mode:"avatar";
  const avatarGates:Record<string,string>={aurora:"avatar_frame",velvet:"avatar_frame",crystal:"avatar_frame",gold:"avatar_frame_gold",rose:"avatar_frame_rose",diamond:"avatar_frame_diamond"};
  const bookGates:Record<string,string>={starlight:"book_frame",velvet:"book_frame",crystal:"book_frame",gold:"book_frame_gold",rose:"book_frame_rose",diamond:"book_frame_diamond"};
  const appearanceDefaults:Record<string,{avatar:string,book:string,theme:string}>={month:{avatar:"aurora",book:"starlight",theme:"ocean"},half_year:{avatar:"gold",book:"rose",theme:"emerald"},year:{avatar:"gold",book:"gold",theme:"royal"}};
@@ -53,7 +56,7 @@ async function memberEntitlements(account:any,privateMode:boolean,knownSeller?:a
  const avatarFrame=features.includes(avatarGates[wantedAvatar]||"")?wantedAvatar:"aurora",bookFrame=features.includes(bookGates[wantedBook]||"")?wantedBook:"starlight";
  const wantedTheme=appearanceCustomized?String(metadata.deela_member_profile_theme||preset.theme):preset.theme;
  const profileTheme=features.includes("profile_theme")&&["ocean","emerald","royal","rose"].includes(wantedTheme)?wantedTheme:"ocean";
- return {premium_active:true,member_plan:planKey,member_plan_label:MEMBER_TIER_LABELS[planKey]||"عضوية مميزة",member_features:features,member_custom_features:Array.isArray(custom),premium_ends_at:manualActive?manualEndsAt:membership.ends_at||null,manual_member_plan:manualActive?planKey:"",avatar_url:avatar&&!avatar.error?avatar.data.signedUrl:null,member_appearance:{display_name:String(metadata.deela_member_display_name||"").slice(0,90),avatar_path:avatarPath,avatar_frame:avatarFrame,book_frame:bookFrame,profile_theme:profileTheme,shine:metadata.deela_member_shine!==false}};
+ return {premium_active:true,member_plan:planKey,member_plan_label:MEMBER_TIER_LABELS[planKey]||"عضوية مميزة",member_features:features,member_custom_features:Array.isArray(custom),premium_ends_at:manualActive?manualEndsAt:membership.ends_at||null,manual_member_plan:manualActive?planKey:"",avatar_url:avatar&&!avatar.error?avatar.data.signedUrl:null,member_appearance:{display_name:String(metadata.deela_member_display_name||"").slice(0,90),avatar_path:avatarPath,avatar_frame:avatarFrame,book_frame:bookFrame,profile_theme:profileTheme,shine:metadata.deela_member_shine!==false,background_mode:backgroundMode,background_path:backgroundPath,background_url:background&&!background.error?background.data.signedUrl:null}};
 }
 const FEATURE_FLAGS=["enable_seller_registration","enable_book_submissions","enable_reader_likes","enable_favorites","enable_author_follows","enable_reviews","enable_messages","enable_orders","enable_discounts","enable_featured_section","enable_launch_alerts","show_book_prices"] as const;
 const SELLER_PACKAGE_PRICES={plus:{month:69,quarter:186,half_year:352,year:662},pro:{month:199,quarter:537,half_year:1015,year:1910}} as const;
@@ -600,9 +603,12 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
   if(req.method==="POST"&&path==="/seller/premium-appearance"){
     const ent=await memberEntitlements(user,!conf.site_public);if(!ent.premium_active)return fail(req,"هذه المزايا للمشتركين النشطين فقط",403);
     const b=await req.json(),metadata={...(user.user_metadata||{})},features=ent.member_features as string[];
-    const display_name=str(b.display_name,90),avatar_path=str(b.avatar_path,240);
+    const display_name=str(b.display_name,90),avatar_path=str(b.avatar_path,240),background_path=str(b.background_path,240),background_mode=str(b.background_mode,20)||"avatar";
     if(display_name&&!features.includes("display_name_style"))return fail(req,"اسم العرض المميز غير متاح في باقتك",403);
     if(avatar_path&&(!features.includes("profile_avatar")||!avatar_path.startsWith(user.id+"/avatars/")))return fail(req,"صورة العرض غير متاحة في باقتك أو مسار الصورة غير صالح",403);
+    if(!["avatar","custom","none"].includes(background_mode))return fail(req,"اختر طريقة خلفية صحيحة",400);
+    if(background_path&&(!features.includes("profile_background")||!background_path.startsWith(user.id+"/member-backgrounds/")))return fail(req,"خلفية الصفحة غير متاحة في باقتك أو مسار الصورة غير صالح",403);
+    if(background_mode==="custom"&&!background_path)return fail(req,"ارفع صورة الخلفية المستقلة أولًا",400);
     const avatar_frame=str(b.avatar_frame,20),book_frame=str(b.book_frame,20),profile_theme=str(b.profile_theme,20);
     const avatarGates:Record<string,string>={aurora:"avatar_frame",velvet:"avatar_frame",crystal:"avatar_frame",gold:"avatar_frame_gold",rose:"avatar_frame_rose",diamond:"avatar_frame_diamond"};
     const bookGates:Record<string,string>={starlight:"book_frame",velvet:"book_frame",crystal:"book_frame",gold:"book_frame_gold",rose:"book_frame_rose",diamond:"book_frame_diamond"};
@@ -610,7 +616,7 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
     if(book_frame&&!features.includes(bookGates[book_frame]))return fail(req,"هذا الإطار غير متاح في باقتك",403);
     if(profile_theme&&!features.includes("profile_theme"))return fail(req,"ثيم المتجر غير متاح في باقتك",403);
     if(profile_theme&&!["ocean","emerald","royal","rose"].includes(profile_theme))return fail(req,"الثيم المختار غير صالح",400);
-    Object.assign(metadata,{deela_member_display_name:display_name||"",deela_member_avatar_path:avatar_path||"",deela_member_avatar_frame:avatar_frame||"aurora",deela_member_book_frame:book_frame||"starlight",deela_member_profile_theme:profile_theme||"ocean",deela_member_appearance_customized:true,deela_member_shine:features.includes("book_shine")&&b.shine!==false});
+    Object.assign(metadata,{deela_member_display_name:display_name||"",deela_member_avatar_path:avatar_path||"",deela_member_background_path:background_path||"",deela_member_background_mode:background_mode,deela_member_avatar_frame:avatar_frame||"aurora",deela_member_book_frame:book_frame||"starlight",deela_member_profile_theme:profile_theme||"ocean",deela_member_appearance_customized:true,deela_member_shine:features.includes("book_shine")&&b.shine!==false});
     const saved=await db.auth.admin.updateUserById(user.id,{user_metadata:metadata});if(saved.error)throw saved.error;
     return respond(req,{ok:true,message:"تم حفظ هوية العضوية المميزة"});
   }
@@ -949,22 +955,23 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
     return respond(req,{ok:true,listing:r.data,requires_approval:false,test_mode:!conf.site_public},id?200:201);
   }
   if(req.method==="POST"&&path==="/upload/sign"){
-    const b=await req.json(),type=str(b.type,16),extension=str(b.extension,12).toLowerCase();
-    if(type!=="branding"&&type!=="avatar"&&!conf.enable_book_submissions)return fail(req,"رفع الكتب متوقف مؤقتًا",403);
+    const b=await req.json(),type=str(b.type,32),extension=str(b.extension,12).toLowerCase();
+    if(!["branding","avatar","member_background"].includes(type)&&!conf.enable_book_submissions)return fail(req,"رفع الكتب متوقف مؤقتًا",403);
     if(type==="branding"&&!isOwner)return fail(req,"رفع صور الهوية متاح للمالك فقط",403);
-    const membership=type==="avatar"?await memberEntitlements(user,!conf.site_public):null;
+    const membership=type==="avatar"||type==="member_background"?await memberEntitlements(user,!conf.site_public):null;
     if(type==="avatar"&&(!membership?.premium_active||!membership.member_features.includes("profile_avatar")))return fail(req,"رفع صورة العرض ضمن مزايا العضوية المفعلة فقط",403);
-    const seller=type==="branding"||type==="shop_logo"||type==="avatar"?null:await sellerFor(user.id);
+    if(type==="member_background"&&(!membership?.premium_active||!membership.member_features.includes("profile_background")))return fail(req,"خلفية الصفحة ضمن مزايا العضوية المفعلة فقط",403);
+    const seller=type==="branding"||type==="shop_logo"||type==="avatar"||type==="member_background"?null:await sellerFor(user.id);
     if(type!=="branding"&&type!=="shop_logo"&&type!=="avatar"&&(!seller||(!isOwner&&!["approved","pending"].includes(seller.status))))return fail(req,"حساب متجر معتمد مطلوب",403);
-    const imageType=["branding","shop_logo","cover","avatar"].includes(type);
+    const imageType=["branding","shop_logo","cover","avatar","member_background"].includes(type);
     const extOk=imageType?["jpg","jpeg","png","webp"]:["pdf","epub","mp3"];
     if(!extOk.includes(extension))return fail(req,"نوع الملف غير مدعوم",400);
-    const folder=type==="branding"?"branding":type==="shop_logo"?"seller-logos":type==="avatar"?"avatars":type==="cover"?"covers":"books";
+    const folder=type==="branding"?"branding":type==="shop_logo"?"seller-logos":type==="avatar"?"avatars":type==="member_background"?"member-backgrounds":type==="cover"?"covers":"books";
     const bucket=type==="file"?"deela-books-private-files":"deela-books-covers";
     const path=user.id+"/"+folder+"/"+crypto.randomUUID()+"."+extension;
     const result=await db.storage.from(bucket).createSignedUploadUrl(path);
     if(result.error)throw result.error;
-    return respond(req,{bucket,path,token:result.data.token,max_bytes:type==="branding"||type==="shop_logo"||type==="avatar"?3145728:type==="cover"?5242880:52428800});
+    return respond(req,{bucket,path,token:result.data.token,max_bytes:type==="branding"||type==="shop_logo"||type==="avatar"||type==="member_background"?3145728:type==="cover"?5242880:52428800});
   }
   if(req.method==="GET"&&path==="/download"){
     const id=str(parsed.searchParams.get("id"),60);
