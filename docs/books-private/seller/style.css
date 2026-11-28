@@ -2080,3 +2080,65 @@ input,select,textarea{color:#352920}
  .shops-grid{gap:12px!important;padding-bottom:14px!important}
  .shops-grid>.shop-card,.shops-grid>.empty-state{flex-basis:clamp(160px,45vw,185px);min-width:clamp(160px,45vw,185px)}
 }
+
+/* Full-page member background: avatar by default, custom image stays separate. */
+body .member-seller-workspace.member-background-page,
+body .member-store-stage.member-background-page{
+ position:relative!important;
+ isolation:isolate!important;
+ overflow:hidden!important;
+ background-color:#f7f3ee!important;
+ background-image:linear-gradient(180deg,var(--member-page-wash,rgba(249,246,241,.80)),var(--member-page-wash,rgba(249,246,241,.84))),var(--member-page-image)!important;
+ background-size:cover!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important;
+ background-attachment:local!important
+}
+body .member-seller-workspace.member-store-month.member-background-page,
+body .member-store-stage.member-store-month.member-background-page{
+ --member-page-wash:rgba(250,247,242,.87);
+ border-color:#cdbca9!important
+}
+body .member-seller-workspace.member-store-half-year.member-background-page,
+body .member-store-stage.member-store-half-year.member-background-page{
+ --member-page-wash:rgba(250,247,242,.78);
+ border-color:#d8b66f!important;
+ box-shadow:0 0 24px rgba(194,149,71,.15)!important
+}
+body .member-seller-workspace.member-store-year.member-background-page,
+body .member-store-stage.member-store-year.member-background-page{
+ --member-page-wash:rgba(250,247,242,.68);
+ border-color:#d3a544!important;
+ box-shadow:0 0 0 1px rgba(211,165,68,.42),0 0 34px rgba(193,143,42,.22)!important
+}
+body .member-seller-workspace.member-background-page:before{
+ z-index:0!important;
+ opacity:.32;
+ background:linear-gradient(112deg,transparent 0%,#fff0 32%,#ffffff66 46%,#ffffff12 51%,transparent 62%,transparent 100%)!important
+}
+body .member-seller-workspace.member-store-month.member-background-page:before{opacity:.24;animation-duration:11s!important}
+body .member-seller-workspace.member-store-half-year.member-background-page:before{opacity:.42;animation-duration:8s!important}
+body .member-seller-workspace.member-store-year.member-background-page:before{opacity:.62;animation-duration:5.5s!important}
+body .member-store-stage.member-store-month.member-background-page{animation-duration:22s!important}
+body .member-store-stage.member-store-half-year.member-background-page{animation-duration:15s!important}
+body .member-store-stage.member-store-year.member-background-page{animation-duration:10s!important}
+.member-background-page .shop-profile,.member-background-page .seller-profile-card,.member-background-page>.panel{
+ backdrop-filter:blur(3px);
+ -webkit-backdrop-filter:blur(3px)
+}
+
+/* Keep the personalized image above legacy tier backgrounds on the full account canvas. */
+body.member-tier-page-month #dynamicPage .member-seller-workspace.member-store-month.member-background-page,
+body.member-tier-page-half_year #dynamicPage .member-seller-workspace.member-store-half-year.member-background-page,
+body.member-tier-page-year #dynamicPage .member-seller-workspace.member-store-year.member-background-page{
+ background-color:#f7f3ee!important;
+ background-image:linear-gradient(180deg,var(--member-page-wash),var(--member-page-wash)),var(--member-page-image)!important;
+ background-size:cover!important;
+ background-position:center!important;
+ background-repeat:no-repeat!important
+}
+body.member-tier-page-month #dynamicPage .member-seller-workspace.member-store-month.member-background-page,
+body.member-tier-page-half_year #dynamicPage .member-seller-workspace.member-store-half-year.member-background-page,
+body.member-tier-page-year #dynamicPage .member-seller-workspace.member-store-year.member-background-page{
+ border-radius:24px!important
+}
