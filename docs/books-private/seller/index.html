@@ -29,16 +29,33 @@ body .header #topMenu>summary{width:38px!important;height:38px!important;border-
 body .header #topMenu .top-menu-panel{position:absolute!important;top:calc(100% + 8px)!important;right:0!important;left:auto!important;bottom:auto!important;width:min(285px,calc(100vw - 28px))!important;max-height:65svh!important;overflow-y:auto!important}
 body #home .hero-buttons .btn{min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
 }
+
+/* Requested controls only: keep header in normal flow and menu in its own grid cell. */
+body .header .brand{position:relative!important}
+body .header .brand .header-count{background:#8b5d43!important;color:#fff!important}
+body #main #home .hero-buttons .btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;line-height:1.5!important}
+body #main #home .hero-buttons .btn-primary{background:#e8d0bb!important;color:#51321b!important}
+body #main #home .hero-buttons .btn-outline{background:#fff8f3!important;color:#51321b!important}
+@media(max-width:700px){
+body .header{display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;gap:8px!important;padding:12px 14px!important;align-items:center!important}
+body .header .header-inner{grid-column:2;grid-row:1;display:grid!important;grid-template-columns:minmax(0,1fr) 38px!important;gap:8px!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+body .header .header-search{grid-column:1!important;grid-row:1!important}
+body .header .brand{grid-column:2!important;grid-row:1!important;justify-self:end!important}
+body .header .main-nav{grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;width:38px!important;height:38px!important;min-height:0!important;align-self:center!important}
+body .header .nav-inner{width:38px!important;height:38px!important}
+body .header #topMenu,body .header #topMenu[open]{position:relative!important;inset:auto!important}
+body .header #topMenu .top-menu-panel{z-index:150!important}
+}
 </style>
 </head>
 <body>
 <div class="topline"><span>✦ DEELA BOOKS</span><span id="announcement" hidden></span><span>✦ لكل كتاب حكاية</span></div>
 <header class="header">
  <div class="header-inner">
-  <a class="brand" href="#notifications" data-route="notifications" aria-label="إشعارات ديلا"><span class="brand-symbol">D<span>✦</span></span><span class="brand-words"><strong>DEELA</strong><small>BOOKS & STORIES</small></span></a>
+  <a class="brand" href="#notifications" data-route="notifications" aria-label="إشعارات ديلا"><span class="brand-symbol">D<span>✦</span></span><b id="notificationCount" class="header-count" hidden>0</b><span class="brand-words"><strong>DEELA</strong><small>BOOKS & STORIES</small></span></a>
   <div class="header-search"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="بحث" aria-label="بحث" autocomplete="off"><span class="search-hint">⌘ K</span></div>
   <div class="header-actions">
-   <button type="button" class="icon-button" data-route="notifications" aria-label="الإشعارات"><span>♢</span><b id="notificationCount" class="header-count" hidden>0</b><small>الإشعارات</small></button>
+   <button type="button" class="icon-button" data-route="notifications" aria-label="الإشعارات"><span>♢</span><b class="header-count" hidden>0</b><small>الإشعارات</small></button>
    <button type="button" class="icon-button" data-route="messages" aria-label="الرسائل"><span>✉</span><small>الرسائل</small></button>
    <button type="button" class="icon-button" data-route="favorites" aria-label="المفضلة"><span>♡</span><small>المفضلة</small></button>
    <button type="button" class="icon-button" data-route="orders" aria-label="طلباتي"><span>▤</span><small>طلباتي</small></button>
