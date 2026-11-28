@@ -2142,3 +2142,47 @@ body.member-tier-page-half_year #dynamicPage .member-seller-workspace.member-sto
 body.member-tier-page-year #dynamicPage .member-seller-workspace.member-store-year.member-background-page{
  border-radius:24px!important
 }
+
+
+/* The book detail canvas uses its seller's member background, matching the public profile. */
+#dynamicPage .member-book-page.member-background-page{
+ position:relative!important;
+ isolation:isolate!important;
+ overflow:hidden!important;
+ min-height:calc(100vh - 96px);
+ border:1px solid rgba(209,174,115,.36);
+ background-color:#251b17!important;
+ background-image:linear-gradient(180deg,var(--member-book-wash,rgba(37,27,23,.70)),var(--member-book-wash,rgba(37,27,23,.78))),var(--member-page-image)!important;
+ background-size:cover!important;
+ background-position:center top!important;
+ background-repeat:no-repeat!important;
+ background-attachment:scroll!important
+}
+#dynamicPage .member-book-page.member-store-month.member-background-page{--member-book-wash:rgba(37,27,23,.82)}
+#dynamicPage .member-book-page.member-store-half-year.member-background-page{--member-book-wash:rgba(37,27,23,.70);border-color:rgba(215,178,108,.6)!important;box-shadow:0 0 24px rgba(190,145,71,.15)!important}
+#dynamicPage .member-book-page.member-store-year.member-background-page{--member-book-wash:rgba(30,23,26,.60);border-color:rgba(229,191,109,.78)!important;box-shadow:0 0 0 1px rgba(225,184,94,.32),0 0 34px rgba(211,163,73,.22)!important}
+#dynamicPage .member-book-page.member-background-page:before{
+ content:"";
+ position:absolute;
+ z-index:0;
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(112deg,transparent 0%,rgba(255,248,225,0) 34%,rgba(255,248,225,.24) 47%,rgba(255,248,225,.04) 52%,transparent 65%);
+ background-size:220% 100%;
+ animation:member-book-background-glint 11s ease-in-out infinite
+}
+#dynamicPage .member-book-page.member-background-page>*{position:relative;z-index:1}
+#dynamicPage .member-book-page.member-background-page .detail-desc,
+#dynamicPage .member-book-page.member-background-page .detail-story,
+#dynamicPage .member-book-page.member-background-page .book-review-form,
+#dynamicPage .member-book-page.member-background-page .reader-review,
+#dynamicPage .member-book-page.member-background-page .detail-spec>div{
+ background-color:rgba(24,19,17,.66)!important;
+ backdrop-filter:blur(5px);
+ -webkit-backdrop-filter:blur(5px)
+}
+#dynamicPage .member-book-page.member-store-month.member-background-page:before{opacity:.26;animation-duration:11s}
+#dynamicPage .member-book-page.member-store-half-year.member-background-page:before{opacity:.48;animation-duration:8s}
+#dynamicPage .member-book-page.member-store-year.member-background-page:before{opacity:.68;animation-duration:5.5s}
+@keyframes member-book-background-glint{0%,100%{background-position:140% 0}50%{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){#dynamicPage .member-book-page.member-background-page:before{animation:none;background-position:center}}
