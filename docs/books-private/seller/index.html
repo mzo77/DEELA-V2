@@ -8,12 +8,34 @@
 <link rel="stylesheet" href="./style.css?v=20261128-blush-member-v23">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script defer src="./app.js?v=20261128-blush-member-v23"></script>
+<style id="deela-requested-home-polish">
+#home .hero-buttons .btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;line-height:1.5!important;border-radius:14px!important;box-shadow:none!important}
+#home .hero-buttons .btn-primary{background:#e8d0bb!important;color:#51321b!important;border:1px solid #d8bba0!important}
+#home .hero-buttons .btn-outline{background:#fff8f3!important;color:#51321b!important;border:1px solid #d8bba0!important}
+body #home .feature-letter,body .header .brand-symbol{background:linear-gradient(135deg,#ead4be,#d6a98c)!important;color:#51321b!important;font-family:Arial,sans-serif!important;font-weight:900!important;transform:none!important;box-shadow:0 5px 14px #51321b22!important}
+#home .closing-quote{display:block;clear:both;order:999;text-align:center;color:#51321b;font-size:15px;line-height:2;font-weight:500;padding:22px 18px 28px;margin:12px auto 0;max-width:680px;overflow-wrap:break-word}
+@media(max-width:700px){
+body .header{height:auto!important;min-height:0!important;overflow:visible!important}
+body .header .header-inner{display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;align-items:center!important;height:auto!important;position:relative!important;gap:8px!important;padding:12px 14px!important}
+body .header .brand{position:relative!important;inset:auto!important;order:0!important;grid-column:3;grid-row:1;margin:0!important;justify-self:end}
+body .header .brand-symbol{width:38px!important;height:38px!important;font-size:25px!important;border-radius:12px!important}
+body .header .header-search{grid-column:2;grid-row:1;order:0!important;min-width:0!important;width:100%!important;margin:0!important}
+body .header .header-search input{height:38px!important;padding:0 12px!important}
+body .header .search-hint,body .header .search-icon{display:none!important}
+body .header .main-nav{position:absolute!important;top:12px!important;right:14px!important;left:auto!important;width:42px!important;height:42px!important;padding:0!important;margin:0!important}
+body .header .nav-inner{display:block!important;height:auto!important;width:42px!important}
+body .header #topMenu,body .header #topMenu[open]{position:relative!important;inset:auto!important;margin:0!important}
+body .header #topMenu>summary{width:38px!important;height:38px!important;border-radius:12px!important}
+body .header #topMenu .top-menu-panel{position:absolute!important;top:calc(100% + 8px)!important;right:0!important;left:auto!important;bottom:auto!important;width:min(285px,calc(100vw - 28px))!important;max-height:65svh!important;overflow-y:auto!important}
+body #home .hero-buttons .btn{min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
+}
+</style>
 </head>
 <body>
 <div class="topline"><span>✦ DEELA BOOKS</span><span id="announcement" hidden></span><span>✦ لكل كتاب حكاية</span></div>
 <header class="header">
  <div class="header-inner">
-  <a class="brand" href="#home" data-route="home"><span class="brand-symbol">D<span>✦</span></span><span class="brand-words"><strong>DEELA</strong><small>BOOKS & STORIES</small></span></a>
+  <a class="brand" href="#notifications" data-route="notifications" aria-label="إشعارات ديلا"><span class="brand-symbol">D<span>✦</span></span><span class="brand-words"><strong>DEELA</strong><small>BOOKS & STORIES</small></span></a>
   <div class="header-search"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="بحث" aria-label="بحث" autocomplete="off"><span class="search-hint">⌘ K</span></div>
   <div class="header-actions">
    <button type="button" class="icon-button" data-route="notifications" aria-label="الإشعارات"><span>♢</span><b id="notificationCount" class="header-count" hidden>0</b><small>الإشعارات</small></button>
@@ -72,6 +94,7 @@
   <section class="container section faq-section"><div class="section-title"><div><span class="eyebrow">EVERYTHING YOU NEED</span><h2>أسئلة القراء والمؤلفين</h2></div></div>
    <div class="faqs"><details><summary>كيف أبيع أو أنشر كتابي؟</summary><p>أنشئ حسابًا، افتح صفحة متجر، ثم ارفع بيانات الكتاب وغلافه. بعد تأكيد حقوق النشر وموافقة المالك يظهر للقراء.</p></details><details><summary>هل أقدر أبيع كتابًا مستعملًا؟</summary><p>نعم، حدد حالة الكتاب وعدد النسخ والمدينة ويمكن للبائع إتاحة الاستلام المحلي؛ الشحن غير متاح حاليًا.</p></details><details><summary>متى يصلني الكتاب الرقمي؟</summary><p>بعد استلام الدفع وتأكيد حالة الطلب، يظهر رابط تحميل مؤقت في حسابك. لا تُفتح الملفات مباشرة للعامة.</p></details><details><summary>هل الدفع الإلكتروني متاح الآن؟</summary><p>التسجيل وإدارة الطلبات جاهزان، لكن بوابة الدفع الإلكتروني غير مفعلة حاليًا. الطلبات قيد المراجعة اليدوية.</p></details></div>
   </section>
+  <p class="container closing-quote">لأن بعض الحكايات تشبهنا، وبعض الكلمات تحتضننا، صنعنا ديلا ليكون للقراءة وطن، وللخيال حياة، وللمشاعر عنوان</p>
  </section>
  <section id="dynamicPage" class="page container page-content" hidden><div id="pageContent"></div></section>
 </main>
