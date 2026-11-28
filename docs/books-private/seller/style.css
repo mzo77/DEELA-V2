@@ -1978,3 +1978,40 @@ input,select,textarea{color:#352920}
  .trust-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mobile-nav{padding-bottom:max(5px,env(safe-area-inset-bottom))}
 }
+
+/* Horizontal, touch friendly book shelves */
+#homeCategoryShelves .category-shelf .books-grid{
+ --book-card-width:clamp(168px,25vw,220px);
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ justify-content:flex-start!important;
+ align-items:stretch;
+ gap:16px!important;
+ width:100%;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:4px 2px 18px!important;
+ direction:rtl;
+ scroll-snap-type:x mandatory;
+ scroll-padding-inline:8px;
+ overscroll-behavior-inline:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-x pan-y;
+ scrollbar-width:thin;
+ scrollbar-color:#a98b6b transparent;
+}
+#homeCategoryShelves .category-shelf .books-grid>.book-card{
+ flex:0 0 var(--book-card-width)!important;
+ width:var(--book-card-width)!important;
+ min-width:var(--book-card-width)!important;
+ max-width:var(--book-card-width)!important;
+ scroll-snap-align:start;
+ justify-self:auto!important;
+ margin:0!important;
+}
+#homeCategoryShelves .category-shelf .books-grid::-webkit-scrollbar{height:5px}
+#homeCategoryShelves .category-shelf .books-grid::-webkit-scrollbar-thumb{background:#a98b6b;border-radius:9px}
+@media(max-width:760px){
+ #homeCategoryShelves .category-shelf .books-grid{--book-card-width:clamp(164px,48vw,205px);gap:12px!important;padding-bottom:15px!important}
+ #homeCategoryShelves .category-shelf .books-grid>.book-card{scroll-snap-align:start}
+}
