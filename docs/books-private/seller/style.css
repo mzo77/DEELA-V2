@@ -172,8 +172,8 @@ p{color:var(--muted)}
 .page-heading h1{font-size:30px;font-weight:900}
 .page-heading p{font-size:12px}
 .filters{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px;padding-bottom:4px}
-.filter{white-space:nowrap;background:#1b3149;border:1px solid #3d5971;border-radius:10px;padding:9px 14px;color:#d2e1ec;font-size:11px;font-weight:800}
-.filter.active,.filter:hover{background:#2b5963;border-color:#8eddd6}
+.filter{white-space:nowrap;background:#f6e8da;border:1px solid #d6b99c;border-radius:10px;padding:9px 14px;color:#51321b;font-size:11px;font-weight:800}
+.filter.active,.filter:hover{background:#765139;border-color:#765139;color:#fff8ef}
 .catalog-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
 .catalog-toolbar p{font-size:12px}
 .catalog-toolbar select{background:#1b3249;color:#e8f9ff;border:1px solid #426178;border-radius:10px;padding:8px}
@@ -1900,3 +1900,5 @@ body.member-public-store-month .member-store-stage,body.member-public-store-half
 }
 
 #loginModal .logo-big{background:linear-gradient(135deg,#ead4be,#d6a98c)!important;color:#51321b!important;box-shadow:0 5px 14px #51321b22!important}
+
+html body .filters button.filter[data-category]{background:#f6e8da!important;color:#51321b!important;border-color:#d6b99c!important}html body .filters button.filter[data-category].active{background:#765139!important;color:#fff8ef!important;border-color:#765139!important}
