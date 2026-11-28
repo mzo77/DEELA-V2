@@ -17,11 +17,12 @@ async function memberTiers(){
  return r.data?.tiers||MEMBER_DEFAULT_TIERS;
 }
 async function memberEntitlements(account:any,privateMode:boolean,knownSeller?:any){
- const metadata=account.user_metadata||{},seller=knownSeller!==undefined?knownSeller:await sellerFor(account.id);
+ const metadata=account.user_metadata||{};
  const rawManualPlan=str(metadata.deela_manual_member_plan,20);
  const manualPlan=["month","half_year","year"].includes(rawManualPlan)?rawManualPlan:"";
  const manualEndsAt=str(metadata.deela_manual_member_ends_at,50);
  const manualActive=!!manualPlan&&!!manualEndsAt&&Date.parse(manualEndsAt)>Date.now();
+ const seller=manualActive?knownSeller:(knownSeller!==undefined?knownSeller:await sellerFor(account.id));
  const freeResult={premium_active:false,member_plan:"",member_plan_label:"مجاني",member_features:[],member_custom_features:false,premium_ends_at:null,avatar_url:null,member_appearance:{}};
  if(rawManualPlan==="free")return {...freeResult,manual_member_plan:"free"};
  let active:any[]=[];
@@ -82,6 +83,13 @@ function saudiPhone(value:unknown){
  else if(/^5\d{8}$/.test(phone))phone="+966"+phone;
  else if(/^9665\d{8}$/.test(phone))phone="+"+phone;
  return /^\+[1-9]\d{7,14}$/.test(phone)?phone:"";
+}
+function approxCoord(value:unknown,min:number,max:number):number|null{
+ if(value===null||value===undefined||(typeof value==="string"&&value.trim()===""))return null;
+ if(typeof value!=="number"&&typeof value!=="string")return NaN;
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<min||n>max)return NaN;
+ return Math.round(n*100)/100;
 }
 async function getUser(req:Request){
  const header=req.headers.get("authorization")||"";
@@ -231,7 +239,12 @@ async function enrichBooks(books:any[],includeTest=false){
    reviews:r?.items||[]};
  });
 }
+let lastSellerBenefitRefresh=0;
+let sellerBenefitRefreshInFlight:Promise<void>|null=null;
 async function refreshExpiredSellerBenefits(){
+ if(Date.now()-lastSellerBenefitRefresh<60000)return;
+ if(sellerBenefitRefreshInFlight)return sellerBenefitRefreshInFlight;
+ sellerBenefitRefreshInFlight=(async()=>{
  const now=new Date().toISOString();
  const [sellers,listings,subscriptions,promotions,promotionRequests]=await Promise.all([
   db.from("deela_books_sellers").update({seller_package:"free",seller_package_rank:0,seller_package_expires_at:null,updated_at:now}).neq("seller_package","free").lte("seller_package_expires_at",now),
@@ -241,6 +254,9 @@ async function refreshExpiredSellerBenefits(){
   db.from("deela_books_promotion_requests").update({status:"expired",updated_at:now}).eq("status","active").lte("ends_at",now)
  ]);
  if(sellers.error||listings.error||subscriptions.error||promotions.error||promotionRequests.error)throw Error("تعذر تحديث انتهاء مزايا الباقات");
+ lastSellerBenefitRefresh=Date.now();
+ })();
+ try{await sellerBenefitRefreshInFlight;}finally{sellerBenefitRefreshInFlight=null;}
 }
 async function currentListings(isOwner:boolean,search:URLSearchParams,featureEnabled=true,includeTest=false,showTestTiers=false){
  await refreshExpiredSellerBenefits();
@@ -250,13 +266,14 @@ async function currentListings(isOwner:boolean,search:URLSearchParams,featureEna
  if(featureEnabled)q=q.order("featured",{ascending:false});
  const pageSize=Math.min(48,Math.max(1,Number(search.get("limit"))||24)),offset=Math.max(0,Number(search.get("offset"))||0);
  q=q.order("created_at",{ascending:false}).range(offset,offset+pageSize);
+ const shopSlug=str(search.get("shop"),60).toLowerCase();
+ if(slugRE.test(shopSlug))q=q.eq("deela_books_sellers.slug",shopSlug);
  if(!isOwner||search.get("only_public")==="1")q=q.eq("status","published");
  if((!isOwner||search.get("only_public")==="1")&&!includeTest)q=q.eq("deela_books_sellers.status","approved");
  if(search.get("format")&&["physical","ebook","audiobook"].includes(search.get("format")!))
    q=q.eq("format",search.get("format")!);
  const result=await q;
  if(result.error)throw result.error;
- const shopSlug=str(search.get("shop"),60).toLowerCase();if(slugRE.test(shopSlug))q=q.eq("deela_books_sellers.slug",shopSlug);
  const category=str(search.get("category"),80);
  const words=str(search.get("q"),100).toLocaleLowerCase();
  const hasMore=(result.data||[]).length>pageSize,selected=(result.data||[]).slice(0,pageSize).filter(p=>(!category||p.category===category)&&(!words||[p.title,p.author,p.category,p.description].some((v:string)=>String(v||"").toLocaleLowerCase().includes(words))));
@@ -575,7 +592,7 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
     if(logo_path&&!logo_path.startsWith(user.id+"/seller-logos/"))return fail(req,"ملف شعار المتجر غير صالح",403);
     const payload={user_id:user.id,shop_name,slug,bio:str(b.bio,1000),logo_path:logo_path||null,
       city:str(b.city,80),country:str(b.country,80)||"السعودية",latitude,longitude,
-      status:isOwner?"approved":"pending"};
+      status:"approved"};
     const r=await db.from("deela_books_sellers").insert(payload).select("id,shop_name,slug,status").single();
     if(r.error)return fail(req,r.error.code==="23505"?"رابط المتجر محجوز":"تعذر فتح المتجر",409);
     return respond(req,{shop:r.data},201);
@@ -892,8 +909,8 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
   if(req.method==="POST"&&path==="/listing"){
     if(!conf.enable_book_submissions)return fail(req,"استقبال الكتب متوقف مؤقتًا",403);
     const b=await req.json(),seller=await sellerFor(user.id);
-    if(!seller||(!isOwner&&seller.status!=="approved"&&!(seller.status==="pending"&&!conf.site_public)))return fail(req,"يجب أن يكون متجرك معتمدًا لإضافة الكتب",403);
-    const values=itemInput(b),id=str(b.id,60),testPublish=!conf.site_public,autoPublish=testPublish||(!isOwner&&seller.status==="approved");
+    if(!seller||(!isOwner&&!["approved","pending"].includes(seller.status)))return fail(req,"حساب المتجر غير متاح للنشر",403);
+    const values=itemInput(b),id=str(b.id,60),testPublish=!conf.site_public,autoPublish=true;
     const baseCategories=["كتب","روايات","خيال ورعب","أدب وشعر","قصص قصيرة","رومانسية","أكشن","مغامرة","غموض","جريمة","تشويق","رعب","فانتازيا","خيال علمي","تاريخية","اجتماعية","دراما","كوميديا","بوليسية","شعر","أدب","تطوير الذات","أعمال","تعليم","تاريخ","كتب الأطفال","سيرة ذاتية","فلسفة","تقنية","ديني","ألعاب فيديو","قرطاسية","فنون وحرف","قهوة","موسيقى","مجسمات","أزياء","أخرى"];
     if(!baseCategories.includes(values.category)){
       const custom=await db.from("deela_books_sections").select("id").eq("kind","category").eq("category",values.category).limit(1);
@@ -906,6 +923,11 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
     if(values.cover_path&&!values.cover_path.startsWith(user.id+"/covers/"))return fail(req,"ملف الغلاف ليس ملك حسابك",403);
     if((values.image_paths||[]).some((path:string)=>!path.startsWith(user.id+"/covers/")))return fail(req,"إحدى صور المنتج ليست ملك حسابك",403);
     if(values.file_path&&!values.file_path.startsWith(user.id+"/books/"))return fail(req,"ملف الكتاب ليس ملك حسابك",403);
+    if(seller.status==="pending"){
+      const approved=await db.from("deela_books_sellers").update({status:"approved",updated_at:new Date().toISOString()}).eq("id",seller.id).eq("user_id",user.id);
+      if(approved.error)throw approved.error;
+      seller.status="approved";
+    }
     let r,wasPublished=false;
     if(id){
       if(!uuid.test(id))return fail(req,"معرّف الكتاب غير صحيح");
@@ -913,9 +935,9 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
       if(prev.error||!prev.data)return fail(req,"لا يحق لك تعديل هذا الكتاب",403);
       wasPublished=prev.data.status==="published";
       if(prev.data.status==="published"&&!isOwner)return fail(req,"بعد نشر الرواية لا يمكن تعديلها؛ احذفها وأعد رفع نسخة جديدة",403);
-      r=await db.from("deela_books_listings").update({...values,status:autoPublish?"published":"pending",moderation_note:testPublish?"نشر في وضع الاختبار الخاص":autoPublish?"نشر تلقائيًا بعد اعتماد المتجر":"",updated_at:new Date().toISOString()}).eq("id",id).eq("seller_id",seller.id).select("id,title,status").single();
+      r=await db.from("deela_books_listings").update({...values,status:autoPublish?"published":"pending",moderation_note:testPublish?"نشر تلقائيًا في متجر التجربة":"نشر تلقائيًا",updated_at:new Date().toISOString()}).eq("id",id).eq("seller_id",seller.id).select("id,title,status").single();
     }else{
-      r=await db.from("deela_books_listings").insert({...values,seller_id:seller.id,status:autoPublish?"published":"pending",moderation_note:testPublish?"نشر في وضع الاختبار الخاص":autoPublish?"نشر تلقائيًا بعد اعتماد المتجر":""}).select("id,title,status").single();
+      r=await db.from("deela_books_listings").insert({...values,seller_id:seller.id,status:autoPublish?"published":"pending",moderation_note:testPublish?"نشر تلقائيًا في متجر التجربة":"نشر تلقائيًا"}).select("id,title,status").single();
     }
     if(r.error)throw r.error;
     if(r.data.status==="published"&&!wasPublished){
@@ -924,7 +946,7 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
       const audience=(fs.data||[]).filter((x:any)=>x.user_id!==user.id).map((x:any)=>({user_id:x.user_id,actor_id:user.id,listing_id:r.data.id,event_type:conf.site_public?"new_book":"test_new_book",title:"رواية جديدة من متجر تتابعه",body:"أضاف "+seller.shop_name+" رواية «"+str(r.data.title,120)+"» إلى متجره.",is_test:!conf.site_public}));
       if(audience.length){const notices=await db.from("deela_books_notifications").insert(audience);if(notices.error)throw notices.error;}
     }
-    return respond(req,{ok:true,listing:r.data,requires_approval:r.data.status!=="published",test_mode:!conf.site_public},id?200:201);
+    return respond(req,{ok:true,listing:r.data,requires_approval:false,test_mode:!conf.site_public},id?200:201);
   }
   if(req.method==="POST"&&path==="/upload/sign"){
     const b=await req.json(),type=str(b.type,16),extension=str(b.extension,12).toLowerCase();
@@ -933,7 +955,7 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
     const membership=type==="avatar"?await memberEntitlements(user,!conf.site_public):null;
     if(type==="avatar"&&(!membership?.premium_active||!membership.member_features.includes("profile_avatar")))return fail(req,"رفع صورة العرض ضمن مزايا العضوية المفعلة فقط",403);
     const seller=type==="branding"||type==="shop_logo"||type==="avatar"?null:await sellerFor(user.id);
-    if(type!=="branding"&&type!=="shop_logo"&&type!=="avatar"&&(!seller||(!isOwner&&seller.status!=="approved"&&!(seller.status==="pending"&&!conf.site_public))))return fail(req,"حساب متجر معتمد مطلوب",403);
+    if(type!=="branding"&&type!=="shop_logo"&&type!=="avatar"&&(!seller||(!isOwner&&!["approved","pending"].includes(seller.status))))return fail(req,"حساب متجر معتمد مطلوب",403);
     const imageType=["branding","shop_logo","cover","avatar"].includes(type);
     const extOk=imageType?["jpg","jpeg","png","webp"]:["pdf","epub","mp3"];
     if(!extOk.includes(extension))return fail(req,"نوع الملف غير مدعوم",400);
@@ -1313,7 +1335,6 @@ const sellerAccount=user&&!isOwner?await sellerFor(user.id):null;
       const b=await req.json(),id=str(b.user_id,60),features=b.features;
       if(!uuid.test(id)||!Array.isArray(features)||features.some((x:any)=>!MEMBER_FEATURE_IDS.includes(x)))return fail(req,"قائمة مزايا المشترك غير صحيحة",400);
       if(await owner(id))return fail(req,"لا يمكن تعديل صلاحيات حساب المالك من هنا",403);
-      const seller=await sellerFor(id);if(!seller)return fail(req,"إدارة مزايا العضوية متاحة لبائعي DEELA Books فقط",404);
       const auth=await db.auth.admin.getUserById(id);if(auth.error||!auth.data.user)return fail(req,"الحساب غير موجود",404);
       const ent=await memberEntitlements(auth.data.user,!conf.site_public);if(!ent.premium_active)return fail(req,"لا توجد عضوية نشطة لهذا الحساب؛ فعّل الباقة من نظام الاشتراك أولًا",409);
       const metadata={...(auth.data.user.user_metadata||{}),deela_member_features:[...new Set(features)],deela_member_custom_features:true};
