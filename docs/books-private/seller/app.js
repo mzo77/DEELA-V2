@@ -419,7 +419,7 @@ function catalogPage(){
   nearest:(a,b)=>{const distance=s=>s.latitude==null||s.longitude==null?Infinity:(distanceKm(state.userCoords?.lat,state.userCoords?.lng,Number(s.latitude),Number(s.longitude))??Infinity);return distance(a.deela_books_sellers||{})-distance(b.deela_books_sellers||{})}
  };
  books=books.sort(sorters[state.priceOrder]||sorters[state.sort]||sorters.newest);
- return heading("مكتبة ديلا","اختر كتابًا يناسب ذوقك من الكتب الحقيقية المعتمدة.","EXPLORE OUR BOOKS")+
+ return heading("مكتبة ديلا","اختر كتابًا يناسب ذوقك من الروايات والكتب المنشورة مباشرة.","EXPLORE OUR BOOKS")+
  '<div class="filters">'+categoryOptions().map(c=>'<button class="filter '+(state.category===c?"active":"")+'" data-category="'+esc(c)+'">'+esc(c)+'</button>').join("")+'</div>'+
  '<div class="catalog-toolbar"><p>عدد المنتجات: '+books.length+' '+(state.me?.is_owner?"(تظهر كتب المراجعة للمالك فقط)":"")+'</p>'+
  '<div class="catalog-discovery-tools"><button type="button" class="btn '+(state.nearbyOnly?"btn-primary":"btn-outline")+'" data-nearby>'+ (state.nearbyOnly?"قريب منك · إيقاف":"بالقرب مني")+'</button><select id="nearbyRadius" aria-label="نطاق البحث"><option value="5">5 كم</option><option value="10">10 كم</option><option value="25">25 كم</option><option value="50">50 كم</option><option value="100">100 كم</option></select></div><div class="filter-selects"><select id="productTypeFilter" aria-label="تصفية نوع المنتج"><option value="all">كل الأقسام</option>'+Object.entries(productTypes).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join("")+'</select><select id="formatFilter" aria-label="تصفية نوع الكتاب"><option value="all">جميع الأنواع</option><option value="physical">ورقي</option><option value="ebook">رقمي</option><option value="audiobook">صوتي</option></select>'+
@@ -492,7 +492,7 @@ function shopsPage(){
 function applyPublicStorePageTheme(plan){const tiers=["month","half_year","year"];document.body.classList.remove(...tiers.map(x=>"member-public-store-"+x));if(tiers.includes(plan))document.body.classList.add("member-public-store-"+plan)}
 function shopPage(){
  const s=state.shops.find(x=>x.slug===state.current);
- if(!s){applyPublicStorePageTheme("");return heading("المتجر غير موجود","قد يكون قيد المراجعة");}
+ if(!s){applyPublicStorePageTheme("");return heading("المتجر غير موجود","تحقق من الرابط أو حالة المتجر");}
  const profile=s.member_profile,features=profile?.features||[],tier=profile?.plan||"";
  applyPublicStorePageTheme(tier);
  const tierClass=tier==="year"?"member-store-year":tier==="half_year"?"member-store-half-year":tier==="month"?"member-store-month":"";
@@ -794,7 +794,7 @@ function ownerPage(){
   const d=state.ownerData||{};
   const metrics=[["المؤلفون والمتاجر",d.shops],["متاجر تنتظر الموافقة",d.pending_shops],
    ["إجمالي الكتب",d.books],["كتب تنتظر النشر",d.pending_books],
-   ["الكتب المعتمدة",d.published_books],["إجمالي الطلبات",d.orders],
+   ["الكتب المنشورة",d.published_books],["إجمالي الطلبات",d.orders],
    ["طلبات قيد المراجعة",d.pending_orders],["البلاغات المفتوحة",d.open_reports],
    ["الإعجابات",d.likes],["المتابعون",d.followers],
    ["التقييمات",d.reviews],["الرسائل",d.messages]];
