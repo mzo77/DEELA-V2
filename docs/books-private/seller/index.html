@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#F9E9E7"><meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="DEELA Books — سوق الكتب والروايات، حيث يلتقي القراء بالمؤلفين والمتاجر.">
 <title>DEELA Books | عالم الكتب</title>
-<link rel="stylesheet" href="./style.css?v=20261128-warm-global-v1">
+<link rel="stylesheet" href="./style.css?v=20261128-global-marketplace-v6">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<script defer src="./app.js?v=20261128-profile-books-v9"></script>
+<script defer src="./app.js?v=20261128-global-marketplace-v6"></script>
 <style id="deela-requested-home-polish">
 #home .hero-buttons .btn{min-height:34px!important;padding:6px 12px!important;font-size:12px!important;line-height:1.5!important;border-radius:14px!important;box-shadow:none!important}
 #home .hero-buttons .btn-primary{background:#e8d0bb!important;color:#51321b!important;border:1px solid #d8bba0!important}
@@ -110,7 +110,7 @@ html body .page-heading h1,html body .page-heading p,html body .page-heading .ey
 <div class="topline"><span>✦ DEELA BOOKS</span><span id="announcement" hidden></span><span>✦ لكل كتاب حكاية</span></div>
 <header class="header">
  <div class="header-inner">
-  <a class="brand" href="#notifications" data-route="notifications" aria-label="إشعارات ديلا"><span class="brand-symbol">D<span>✦</span></span><b id="notificationCount" class="header-count" hidden>0</b><span class="brand-words"><strong>DEELA</strong><small>BOOKS & STORIES</small></span></a>
+  <a class="brand" href="#home" data-route="home" aria-label="العودة إلى الرئيسية"><span class="brand-symbol">D<span>✦</span></span><b id="notificationCount" class="header-count" hidden>0</b><span class="brand-words"><strong>DEELA</strong><small>BOOKS & STORIES</small></span></a>
   <div class="header-search"><span class="search-icon">⌕</span><input id="search" type="search" placeholder="بحث" aria-label="بحث" autocomplete="off"><span class="search-hint">⌘ K</span></div>
   <div class="header-actions">
    <button type="button" class="icon-button" data-route="notifications" aria-label="الإشعارات"><span>♢</span><b class="header-count" hidden>0</b><small>الإشعارات</small></button>
@@ -164,10 +164,11 @@ html body .page-heading h1,html body .page-heading p,html body .page-heading .ey
    <div class="section-title"><div><span class="eyebrow">CURATED FOR YOU</span><h2>كتب تستحق القراءة</h2><p>تظهر الكتب هنا فور نشرها من أصحابها.</p></div><button class="text-button" data-route="catalog">تصفح المكتبة ←</button></div>
    <div class="books-grid" id="homeListings"></div>
   </section>
+  <div id="homeCategoryShelves"></div>
   <section class="container feature-banner"><div class="feature-art"><span class="orbit one"></span><span class="orbit two"></span><span class="feature-letter">D</span></div><div><span class="eyebrow">WRITE YOUR STORY</span><h2>قصتك القادمة قد تغيّر عالم أحدهم.</h2><p>افتح صفحة الكاتب وانشر رواياتك لتظهر مباشرة لقرّاء متجر DEELA Books.</p><button class="btn btn-primary" style="background:#ead4be!important;background-image:none!important;color:#51321b!important;border:1px solid #d6b99c!important" data-route="seller">ابدأ رحلتك كبائع ←</button></div></section>
   <section class="container section"><div class="section-title"><div><span class="eyebrow">COMMUNITY STORES</span><h2>متاجر من مجتمع ديلا</h2><p>تعرف على أصحاب الكتب والمكتبات والمؤلفين.</p></div><button class="text-button" data-route="shops">كل المتاجر ←</button></div><div class="shops-grid" id="featuredShops"></div></section>
   <section class="container section faq-section"><div class="section-title"><div><span class="eyebrow">EVERYTHING YOU NEED</span><h2>أسئلة القراء والمؤلفين</h2></div></div>
-   <div class="faqs"><details><summary>كيف أبيع أو أنشر كتابي؟</summary><p>أنشئ حسابًا، افتح صفحة متجر، ثم ارفع بيانات الكتاب وغلافه. بعد تأكيد حقوق النشر وموافقة المالك يظهر للقراء.</p></details><details><summary>هل أقدر أبيع كتابًا مستعملًا؟</summary><p>نعم، حدد حالة الكتاب وعدد النسخ والمدينة ويمكن للبائع إتاحة الاستلام المحلي؛ الشحن غير متاح حاليًا.</p></details><details><summary>متى يصلني الكتاب الرقمي؟</summary><p>بعد استلام الدفع وتأكيد حالة الطلب، يظهر رابط تحميل مؤقت في حسابك. لا تُفتح الملفات مباشرة للعامة.</p></details><details><summary>هل الدفع الإلكتروني متاح الآن؟</summary><p>التسجيل وإدارة الطلبات جاهزان، لكن بوابة الدفع الإلكتروني غير مفعلة حاليًا. الطلبات قيد المراجعة اليدوية.</p></details></div>
+   <div class="faqs"><details><summary>كيف أبيع أو أنشر كتابي؟</summary><p>أنشئ حسابًا، افتح صفحة متجر، ثم ارفع بيانات الكتاب وغلافه. بعد إكمال بيانات الكتاب وتأكيد امتلاك حقوق نشره، يظهر الكتاب في المتجر مباشرة.</p></details><details><summary>هل أقدر أبيع كتابًا مستعملًا؟</summary><p>نعم، حدد حالة الكتاب وعدد النسخ والمدينة ويمكن للبائع إتاحة الاستلام المحلي؛ الشحن غير متاح حاليًا.</p></details><details><summary>متى يصلني الكتاب الرقمي؟</summary><p>بعد استلام الدفع وتأكيد حالة الطلب، يظهر رابط تحميل مؤقت في حسابك. لا تُفتح الملفات مباشرة للعامة.</p></details><details><summary>هل الدفع الإلكتروني متاح الآن؟</summary><p>التسجيل وإدارة الطلبات جاهزان، لكن بوابة الدفع الإلكتروني غير مفعلة حاليًا. يمكنك تصفح المتجر وإدارة السلة والطلبات، بينما يظل الدفع الإلكتروني متوقفًا خلال فترة التجربة.</p></details></div>
   </section>
   <p class="container closing-quote">لأن بعض الحكايات تشبهنا، وبعض الكلمات تحتضننا، صنعنا ديلا ليكون للقراءة وطن، وللخيال حياة، وللمشاعر عنوان</p>
  </section>
