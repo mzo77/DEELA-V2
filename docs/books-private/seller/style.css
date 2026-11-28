@@ -2015,3 +2015,68 @@ input,select,textarea{color:#352920}
  #homeCategoryShelves .category-shelf .books-grid{--book-card-width:clamp(164px,48vw,205px);gap:12px!important;padding-bottom:15px!important}
  #homeCategoryShelves .category-shelf .books-grid>.book-card{scroll-snap-align:start}
 }
+
+/* All book shelves use the same touch-scroll rail, including catalog, shops, and profiles. */
+.books-grid{
+ --book-card-width:clamp(160px,22vw,190px)!important;
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ justify-content:flex-start!important;
+ align-items:stretch;
+ gap:14px!important;
+ width:100%;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:4px 2px 16px!important;
+ direction:rtl;
+ scroll-snap-type:x mandatory;
+ scroll-padding-inline:8px;
+ overscroll-behavior-inline:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-x pan-y;
+ scrollbar-width:thin;
+ scrollbar-color:#a98b6b transparent
+}
+.books-grid>.book-card{
+ flex:0 0 var(--book-card-width)!important;
+ width:var(--book-card-width)!important;
+ min-width:var(--book-card-width)!important;
+ max-width:var(--book-card-width)!important;
+ scroll-snap-align:start;
+ justify-self:auto!important;
+ margin:0!important
+}
+.books-grid>.empty-state{flex:0 0 100%;scroll-snap-align:none}
+.books-grid::-webkit-scrollbar,.shops-grid::-webkit-scrollbar{height:5px}
+.books-grid::-webkit-scrollbar-thumb,.shops-grid::-webkit-scrollbar-thumb{background:#a98b6b;border-radius:99px}
+.books-grid .cover-wrap{
+ height:clamp(170px,22vw,198px)!important;
+ min-height:0!important
+}
+.shops-grid{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ justify-content:flex-start!important;
+ gap:14px!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:4px 2px 16px!important;
+ direction:rtl;
+ scroll-snap-type:x mandatory;
+ overscroll-behavior-inline:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-x pan-y;
+ scrollbar-width:thin;
+ scrollbar-color:#a98b6b transparent
+}
+.shops-grid>.shop-card,.shops-grid>.empty-state{
+ flex:0 0 clamp(175px,23vw,210px);
+ min-width:clamp(175px,23vw,210px);
+ scroll-snap-align:start
+}
+@media(max-width:760px){
+ .books-grid{--book-card-width:clamp(150px,43vw,176px)!important;gap:12px!important;padding-bottom:14px!important}
+ .books-grid .cover-wrap{height:170px!important}
+ .shops-grid{gap:12px!important;padding-bottom:14px!important}
+ .shops-grid>.shop-card,.shops-grid>.empty-state{flex-basis:clamp(160px,45vw,185px);min-width:clamp(160px,45vw,185px)}
+}
