@@ -281,20 +281,20 @@ function cover(b){
 function card(b){
  const isPublished=b.status==="published",isOwn=Boolean(state.me?.seller?.id&&state.me.seller.id===b.seller_id),fav=state.me?.favorites?.includes(b.id),liked=state.me?.likes?.includes(b.id);
  const packageKey=b.deela_books_sellers?.seller_package||"free",packageBadge=packageKey!=="free"?'<span class="seller-package-badge seller-package-'+packageKey+'">'+(packageKey==="pro"?"Pro":"Plus")+'</span>':"",promotionBadge=Number(b.promotion_rank)>=2&&(!b.promotion_ends_at||new Date(b.promotion_ends_at)>new Date())?'<span class="listing-promo-badge">مميز</span>':"";
+ const canAdd=enabled("enable_orders")&&enabled("show_book_prices")&&isPublished&&(b.format!=="physical"||Number(b.stock)>0);
  const kind=kinds[b.format]||"كتاب",kindLabel=b.format==="physical"?"ورقي":b.format==="audiobook"?"صوتي":"رقمي",sellerTier=b.deela_books_sellers?.member_profile?.plan||"",sellerTierClass=sellerTier==="year"?"member-store-year":sellerTier==="half_year"?"member-store-half-year":sellerTier==="month"?"member-store-month":"";
  return '<article class="book-card '+sellerTierClass+' '+((b.deela_books_sellers?.member_profile?.features||[]).includes("profile_glow")?"member-glow":"")+' '+((b.deela_books_sellers?.member_profile?.features||[]).includes("book_frame")?"member-book-frame member-book-frame-"+(b.deela_books_sellers?.member_profile?.appearance?.book_frame||"starlight"):"")+' '+((b.deela_books_sellers?.member_profile?.features||[]).includes("book_shine")&&b.deela_books_sellers?.member_profile?.appearance?.shine!==false?"member-book-shine":"")+' '+((b.deela_books_sellers?.member_profile?.features||[]).includes("book_shine_prism")&&b.deela_books_sellers?.member_profile?.appearance?.shine!==false?"member-book-shine-prism":"")+'"><div class="cover-wrap '+(b.format==="ebook"?"purple":b.format==="audiobook"?"teal":"gold")+'" data-book="'+esc(b.id)+'">'+
  (b.cover_url?'<img src="'+esc(b.cover_url)+'" alt="غلاف '+esc(b.title)+'" loading="lazy">':
  '<div class="cover-pseudo"><small>DEELA BOOKS</small><strong>'+esc(b.title.slice(0,38))+'</strong><em>✧</em></div>')+
  '<span class="book-badge">'+esc(kind)+(isPublished?"":" · غير منشور")+'</span>'+packageBadge+promotionBadge+
  (enabled("enable_favorites")?'<button type="button" data-favorite="'+esc(b.id)+'" class="card-save '+(fav?"liked":"")+'" aria-label="حفظ في المفضلة">'+(fav?"▣":"♧")+'</button>':"")+
- (enabled("enable_reader_likes")&&!isOwn?'<button type="button" data-like="'+esc(b.id)+'" class="card-love '+(liked?"active":"")+'" aria-label="أعجبني">'+(liked?"♥":"♡")+' <small>'+Number(b.like_count||0)+'</small></button>':"")+'</div>'+
+ (enabled("enable_reader_likes")&&!isOwn?'<button type="button" data-like="'+esc(b.id)+'" class="card-love '+(liked?"active":"")+'" aria-label="أعجبني">'+(liked?"♥":"♡")+' <small>'+Number(b.like_count||0)+'</small></button>':"")+(canAdd?'<button type="button" class="book-add-plus" data-add="'+esc(b.id)+'" aria-label="إضافة الكتاب" title="إضافة الكتاب">+</button>':"")+'</div>'+
  '<div class="book-info"><span class="book-meta product-type-label">'+esc(productTypes[b.product_type||"book"]||"كتاب أو رواية")+'</span><h3 data-book="'+esc(b.id)+'">'+esc(b.title)+'</h3>'+
- '<div class="book-price-row">'+(enabled("show_book_prices")?'<span class="book-price">'+sar(b.price_sar)+'</span>':'<span class="status muted">السعر مخفي</span>')+'</div>'+
+ '<div class="book-summary-line"><div class="book-price-row">'+(enabled("show_book_prices")?'<span class="book-price">'+sar(b.price_sar)+'</span>':'<span class="status muted">السعر مخفي</span>')+'</div>'+
  '<div class="product-kind"><i class="'+(b.format==="physical"?"physical":"digital")+'"></i><span>'+kindLabel+(b.format==="physical"&&b.book_condition?" · "+esc(conditions[b.book_condition]||""):"")+'</span></div>'+
  (enabled("enable_reviews")&&Number(b.review_count)>0?'<div class="book-rating">★ '+Number(b.average_rating||0).toFixed(1)+' · '+Number(b.review_count||0)+' تقييم</div>':'')+
- '<div class="book-bottom">'+(enabled("enable_orders")&&enabled("show_book_prices")&&isPublished&&(b.format!=="physical"||Number(b.stock)>0)?'<button class="card-action" data-add="'+esc(b.id)+'">أضف للسلة</button>':
- '<span class="status muted">'+(b.status!=="published"?"بانتظار النشر":b.format==="physical"&&Number(b.stock)===0?"نفدت النسخ":"غير متاح للشراء")+'</span>')+
- '</div></div></article>';
+ '</div>'+(!canAdd?'<div class="book-bottom"><span class="status muted">'+(b.status!=="published"?"بانتظار النشر":b.format==="physical"&&Number(b.stock)===0?"نفدت النسخ":"غير متاح للشراء")+'</span></div>':"")+
+ '</div></article>';
 }
 function renderContestHome(){
  let host=document.getElementById("contestHome");if(!host){host=document.createElement("div");host.id="contestHome";$("home").append(host)}
